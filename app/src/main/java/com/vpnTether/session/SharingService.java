@@ -35,7 +35,6 @@ import java.util.concurrent.TimeUnit;
  */
 public final class SharingService extends Service {
     private static final String TAG = "VpnTetherSession";
-    private static final String FP = "vivo/PD2520/PD2520:17/CP2A.260605.016_V000L1/261119020159:user/release-keys";
     private static final int NOTICE = 1701;
     private static final String CHANNEL = "vpn-sharing";
     private static final int TABLE = 18399;
@@ -108,7 +107,6 @@ public final class SharingService extends Service {
         tileError = null;
         try {
             if (destroying) throw new IllegalStateException("热点服务已关闭，请重试");
-            if (!FP.equals(Build.FINGERPRINT)) throw new IllegalStateException("此固件尚未验证");
             SessionKernelStatus.State state = SessionKernelStatus.read();
             if (state == SessionKernelStatus.State.COMMITTED || state == SessionKernelStatus.State.PAUSED) {
                 transition(false, startId);
@@ -181,7 +179,6 @@ public final class SharingService extends Service {
 
     private void transition(boolean requested, int startId) {
         if (destroying || changing) return;
-        if (!FP.equals(Build.FINGERPRINT)) { failed("此固件尚未验证"); return; }
         if (dirty) {
             if (SessionKernelStatus.read() != SessionKernelStatus.State.ABSENT) {
                 publish("ERROR", "旧会话尚未确认清理，请核对后再试", false, false);

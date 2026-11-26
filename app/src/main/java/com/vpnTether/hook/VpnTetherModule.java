@@ -1,7 +1,6 @@
 package com.vpnTether.hook;
 
 import android.content.Context;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -15,8 +14,6 @@ import io.github.libxposed.api.XposedModuleInterface;
 public final class VpnTetherModule extends XposedModule {
     private static final String TAG = "VpnTether";
     private static final String SETTINGS = "com.android.settings";
-    private static final String FINGERPRINT =
-            "vivo/PD2520/PD2520:17/CP2A.260605.016_V000L1/261119020159:user/release-keys";
     private static final String HOTSPOT_FRAGMENT = "com.vivo.settings.tether.VivoTetherSettings";
     private static final String STOCK_SWITCH = "enable_wifi_ap";
     private static final String SHARE_KEY = "com.vpnTether.share_vpn_preview";
@@ -30,10 +27,9 @@ public final class VpnTetherModule extends XposedModule {
 
     @Override public synchronized void onPackageReady(XposedModuleInterface.PackageReadyParam param) {
         if (installed || !settingsProcess || !SETTINGS.equals(param.getPackageName())) return;
-        if (!FINGERPRINT.equals(Build.FINGERPRINT)) {
-            log(Log.WARN, TAG, "Unsupported firmware; no hooks installed");
-            return;
-        }
+        // No firmware check: any device whose Settings uses the same vivo hotspot fragment can try.
+        // Failing to find the fragment or preference classes is reported below, so an unsupported
+        // build simply shows no extra row instead of being excluded up front.
         try {
             ClassLoader loader = param.getClassLoader();
             Class<?> page = Class.forName(HOTSPOT_FRAGMENT, false, loader);

@@ -10,7 +10,7 @@ public final class SessionGateTest {
     private static final UUID T = UUID.randomUUID();
     private static final SessionGate.Link AP = new SessionGate.Link("ap0", 73);
     private static final SessionGate.Link TUN = new SessionGate.Link("tun0", 32);
-    private static final SessionGate.Vpn VPN = vpn("moe.nb4a", 10_000, 18, 1, TUN, true, "172.19.0.2");
+    private static final SessionGate.Vpn VPN = vpn("com.example.vpnclient", 10_000, 18, 1, TUN, true, "172.19.0.2");
     private static final Set<SessionGate.Check> ALL = EnumSet.allOf(SessionGate.Check.class);
     private static final long NOW = 100_000;
     private static int count;
@@ -54,16 +54,16 @@ public final class SessionGateTest {
             };
             expect(missing.name(), live(VPN), proof(T, AP, VPN, NOW, checks), want);
         }
-        expect("VPN interface name reuse", live(vpn("moe.nb4a", 10_000, 18, 1,
+        expect("VPN interface name reuse", live(vpn("com.example.vpnclient", 10_000, 18, 1,
                 new SessionGate.Link("tun0", 37), true, "172.19.0.2")), good, VERIFYING_ROUTE);
-        expect("VPN generation changed", live(vpn("moe.nb4a", 10_000, 18, 2, TUN, true, "172.19.0.2")), good, VERIFYING_ROUTE);
-        expect("DNS changed", live(vpn("moe.nb4a", 10_000, 18, 1, TUN, true, "172.19.0.3")), good, VERIFYING_ROUTE);
+        expect("VPN generation changed", live(vpn("com.example.vpnclient", 10_000, 18, 2, TUN, true, "172.19.0.2")), good, VERIFYING_ROUTE);
+        expect("DNS changed", live(vpn("com.example.vpnclient", 10_000, 18, 1, TUN, true, "172.19.0.3")), good, VERIFYING_ROUTE);
         expect("wrong owner", live(vpn("other.vpn", 10_000, 18, 1, TUN, true, "172.19.0.2")), good, WAITING_FOR_VPN);
-        expect("owner not observable", live(vpn("moe.nb4a", -1, 18, 1, TUN, true, "172.19.0.2")), good, WAITING_FOR_VPN);
-        expect("no usable IPv4", live(vpn("moe.nb4a", 10_000, 18, 1, TUN, false, "172.19.0.2")), good, WAITING_FOR_VPN);
-        expect("VPN AP loop", live(vpn("moe.nb4a", 10_000, 18, 1, AP, true, "172.19.0.2")), good, WAITING_FOR_VPN);
+        expect("owner not observable", live(vpn("com.example.vpnclient", -1, 18, 1, TUN, true, "172.19.0.2")), good, WAITING_FOR_VPN);
+        expect("no usable IPv4", live(vpn("com.example.vpnclient", 10_000, 18, 1, TUN, false, "172.19.0.2")), good, WAITING_FOR_VPN);
+        expect("VPN AP loop", live(vpn("com.example.vpnclient", 10_000, 18, 1, AP, true, "172.19.0.2")), good, WAITING_FOR_VPN);
         for (String invalid : new String[]{null,"127.0.0.1","404.0.0.1","0.0.0.0","::1","224.1.2.3","010.0.0.1","example.com"}) {
-            expect("invalid DNS: " + invalid, live(vpn("moe.nb4a", 10_000, 18, 1, TUN, true, invalid)), good, WAITING_FOR_VPN);
+            expect("invalid DNS: " + invalid, live(vpn("com.example.vpnclient", 10_000, 18, 1, TUN, true, invalid)), good, WAITING_FOR_VPN);
         }
         expect("startup without downstream", new SessionGate.Observation(T, true, false, null, VPN, NOW), null, STARTING);
         expect("stop has precedence over previous success", new SessionGate.Observation(T, false, false, AP, VPN, NOW), good, STOPPING);

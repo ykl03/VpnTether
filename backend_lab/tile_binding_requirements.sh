@@ -1,8 +1,10 @@
 #!/system/bin/sh
 # Read-only: what does vivo's SystemUI require before binding a third-party tile?
 set -u
-echo '--- tile service state for a KNOWN-WORKING tile (NekoBox) ---'
-dumpsys activity services moe.nb4a 2>/dev/null | grep -E 'TileService|ConnectionRecord' | head -4
+echo '--- tile service state for a known-working third-party tile ---'
+# Pass the package of any working third-party tile as the first argument.
+THIRD_PARTY_PACKAGE=${1:?usage: tile_binding_requirements.sh <working-tile-package>}
+dumpsys activity services "$THIRD_PARTY_PACKAGE" 2>/dev/null | grep -E 'TileService|ConnectionRecord' | head -4
 echo '--- our tile service state ---'
 dumpsys activity services com.vpnTether 2>/dev/null | grep -E 'TileService|ConnectionRecord' | head -4
 echo '--- SystemUI TileServices tracker entries ---'

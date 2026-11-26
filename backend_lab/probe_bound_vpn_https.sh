@@ -12,7 +12,7 @@ finish() {
 trap finish EXIT
 timeout 7 tcpdump -i tun0 -nn -l -c 12 'host 1.1.1.1 and tcp port 443' > "$out" 2>&1 &
 capture=$!
-curl --interface tun0 --noproxy '*' --connect-timeout 3 --max-time 5 --resolve cloudflare-dns.com:443:1.1.1.1 -sS -o /dev/null -w 'TUN_PROBE http=%{http_code} remote=%{remote_ip} connect=%{time_connect}\n' 'https://cloudflare-dns.com/dns-query?name=ping0.cc&type=A' -H 'accept: application/dns-json'
+curl --interface tun0 --noproxy '*' --connect-timeout 3 --max-time 5 --resolve cloudflare-dns.com:443:1.1.1.1 -sS -o /dev/null -w 'TUN_PROBE http=%{http_code} remote=%{remote_ip} connect=%{time_connect}\n' 'https://cloudflare-dns.com/dns-query?name=example.com&type=A' -H 'accept: application/dns-json'
 rc=$?
 echo "CURL_EXIT=$rc"
 kill "$capture" 2>/dev/null || true

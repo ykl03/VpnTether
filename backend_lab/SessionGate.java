@@ -6,7 +6,11 @@ import java.util.UUID;
 
 /** Pure admission gate; observes verified facts and never edits kernel state. */
 public final class SessionGate {
-    public static final String EXPECTED_VPN_PACKAGE = "moe.nb4a";
+    /**
+     * No VPN package is hardcoded: this module must work with any VPN client. The owner package is
+     * supplied by the caller from what the system reported, and the gate only requires that the
+     * live VPN still belongs to the same owner for the lifetime of one session.
+     */
     private static final long MAX_PROOF_AGE_MS = 3_000;
 
     public enum State { OFF, STARTING, UNVERIFIED, WAITING_FOR_VPN, VERIFYING_ROUTE, ACTIVE, STOPPING }
@@ -36,7 +40,8 @@ public final class SessionGate {
     public record Vpn(String ownerPackage, int ownerUid, long networkHandle, long incarnation,
                       Link tunnel, boolean usableIpv4, String dnsIpv4) {
         boolean admissible() {
-            return EXPECTED_VPN_PACKAGE.equals(ownerPackage) && ownerUid >= 10_000
+            return ownerPackage != null && !ownerPackage.isEmpty() && ownerPackage.length() <= 200
+                    && ownerUid >= 10_000
                     && networkHandle != 0 && incarnation > 0 && tunnel != null
                     && usableIpv4 && isNumericUnicastIpv4(dnsIpv4);
         }
@@ -67,6 +72,11 @@ public final class SessionGate {
         }
         Vpn live = o.currentVpn();
         if (live == null || !live.admissible() || live.tunnel().index() == o.ap().index()) {
+            return State.WAITING_FOR_VPN;
+        }
+        // Without a hardcoded package, "a different owner than the one this session verified"
+        // is how a replaced VPN is detected: that is not the network we captured evidence for.
+        if (!live.ownerPackage().equals(e.vpn().ownerPackage())) {
             return State.WAITING_FOR_VPN;
         }
         if (!live.equals(e.vpn()) || !e.checks().containsAll(ROUTE)) return State.VERIFYING_ROUTE;

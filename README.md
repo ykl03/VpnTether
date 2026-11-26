@@ -35,31 +35,40 @@
 | root | KernelSU（需给 VpnTether 本应用授权） |
 | Xposed | LSPosed，官方 libxposed API 102.0.0 |
 
-### ⚠️ 兼容性下限
+### 已验证与兼容范围
 
-**仅在 Android 17 / OriginOS 7 及以上验证通过。低于此版本的 Android 大概率不兼容**，原因不是保守估计，而是模块依赖以下新行为：
+| 项目 | 值 |
+|---|---|
+| 机型 | iQOO Neo11（PD2520） |
+| 系统 | OriginOS 7（Android 17） |
+| 验证时固件 | `vivo/PD2520/PD2520:17/CP2A.260605.016_V000L1/261119020159:user/release-keys` |
+| root | KernelSU（需给 VpnTether 本应用授权） |
+| Xposed | LSPosed，官方 libxposed API 102.0.0 |
 
-- 模块入口对**固件指纹做了硬校验**；指纹不符时后台会直接拒绝执行，不会冒险操作热点。
-- 依赖 Android 17 的 `TetheringManager` 与 `LocalOnlyHotspot` 状态输出格式（解析 `Tether state` 段）。
-- 依赖该固件上实际存在、且与其他机型可能有差异的内核设施：`ip rule`、定制表号、`iptables` 的 `comment` 匹配可用性。
-- 控制中心磁贴依赖该机型的 vivo `super_qs_tiles` 与第三方 `TileService` 绑定行为。
+**没有固件指纹限制。** 模块不比对机型或 ROM，任何设备只要满足下列条件就会尝试加载：
 
-换机型或换固件**不能只删掉指纹判断就宣称兼容**，必须重新验收热点模式、路由、BPF、iptables 与系统 UI。其他 vivo OriginOS 7 机型有可能可用，但未经测试，属于自行承担风险。
+- 系统「设置」中存在 vivo 的个人热点页面（`com.vivo.settings.tether.VivoTetherSettings`）与对应偏好控件
+- Android 17 及以上（更低版本的分支行为未经验证）
+- 具备 root，且系统提供模块所依赖的 `ip rule` / `iptables` 能力
+
+**只有上表机型与系统经过完整实测。** 其他 vivo OriginOS 机型（尤其同代 Android 17 设备）有机会可用，但属于**未验证**：如果设置页里找不到对应控件，模块只会静默不加载，不会破坏系统；但代际差异较大的设备可能表现不同。
+
+自行尝试前请先只读核对：热点能否切到 LocalOnlyHotspot、`ip -4 rule` 是否可用、`iptables` 的 `comment` 匹配是否支持。**不要**在未知设备上直接对活跃热点启用。
 
 ## 快速开始（普通用户，无需构建）
 
-1. 从 [Releases](../../releases) 下载 `VpnTether-v1.0.0.apk`。
+1. 从 [Releases](../../releases) 下载 `VpnTether-v1.1.0.apk`。
 
    校验（可选）：
 
    | 项目 | 值 |
    |---|---|
-   | SHA-256 | `40EBC19536DF6316BF3749FC840A24456BFEAFE2224636A4C1485FB981D09D69` |
+   | SHA-256 | `C833CA0C92C1BDB55667AEDB9117BDAD2B369D6A8279ECBE7A62FB4189287FF2` |
    | 签名证书 SHA-256 | `35a9d5b5123961d01231a5735d49153e42ce789a9047aec872eb87098935597d` |
    | 包名 / 版本 | `com.vpnTether` / `1.0.0`（versionCode 56） |
 
    ```powershell
-   Get-FileHash .\VpnTether-v1.0.0.apk -Algorithm SHA256
+   Get-FileHash .\VpnTether-v1.1.0.apk -Algorithm SHA256
    ```
 2. 安装后，在 **LSPosed 中启用模块**，作用域**只勾选「设置」**（`com.android.settings`）。
 3. 打开 VpnTether，点「申请 root 授权」并允许；页面显示「root 授权：已获得」。
