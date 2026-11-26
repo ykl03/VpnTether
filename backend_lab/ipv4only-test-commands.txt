@@ -1,0 +1,13 @@
+PASS 29 IPv4-only guard ownership/rollback checks
+ADD ip6tables -w 2 -I OUTPUT 1 -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+ADD ip6tables -w 2 -I INPUT 1 -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+ADD ip6tables -w 2 -I FORWARD 1 -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+ADD ip6tables -w 2 -I FORWARD 1 -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+CHECK ip6tables -w 2 -C OUTPUT -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+CHECK ip6tables -w 2 -C INPUT -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+CHECK ip6tables -w 2 -C FORWARD -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+CHECK ip6tables -w 2 -C FORWARD -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+DEL ip6tables -w 2 -D FORWARD -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+DEL ip6tables -w 2 -D FORWARD -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+DEL ip6tables -w 2 -D INPUT -i ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
+DEL ip6tables -w 2 -D OUTPUT -o ap_test -m comment --comment vpt4:b04d1f18a0c3:42 -j DROP
