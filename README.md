@@ -6,6 +6,15 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+## 界面预览
+
+| 控制中心磁贴 | 系统设置页 | 应用主页 |
+|---|---|---|
+| ![热点共享磁贴](docs/images/tile-control-center.jpg) | ![共享 VPN 网络开关](docs/images/settings-hotspot.jpg) | ![VpnTether 主界面](docs/images/app-main.jpg) |
+| 通知栏里的「热点共享」磁贴，与 NekoBox 等第三方磁贴并列 | 原生样式的「共享 VPN 网络」开关，位于个人热点页 | root 授权状态、强力清理旧记录、添加磁贴入口 |
+
+截图中已隐去个人热点名称与密码。
+
 ## 定位
 
 **不是 VPN 客户端**，也不内置任何节点或代理协议。它只做一件事：
